@@ -24,6 +24,14 @@ The five-person graph gives three possible endpoints after two steps.
 
 The program also excludes anyone already in user 10's direct list, even if a friend names that person. Only the surviving IDs are printed, separated by commas. A short recommendation list is a valid result.
 
+## Follow a tie and an empty result
+
+In a seven-person practice graph, user 10 knew 20 and 30. User 20 listed 10, 30, 40 and 50. User 30 listed 10, 20, 40 and 60. That created two paths to 40, one to 50 and one to 60. The paths that led back to 10 or across to the existing friends 20 and 30 contributed no recommendations. Running the project's transformations on one local Spark worker produced `40, 50, 60`. The two single-path candidates appeared in numeric order in this run.
+
+![Synthetic adjacency rows, counted ID pairs and the output of the assignment for user 10 and isolated user 70.](docs/screenshots/two-hop-trace.png)
+
+User 70 appeared in the same input with a tab and no neighbors. The program printed the usual **Your top 10 mutual friends are:** heading followed by a blank line. A person with no qualifying two-hop connection has no fallback suggestions. The code ranks appearances in the friends' rows. In a custom file, a repeated neighbor in the same row can raise that candidate's count, so each adjacency row needs distinct IDs if the score is to represent distinct mutual friends. [Recommendation loop and output](homework_1.py)
+
 ## Where Spark and Python share the work
 
 Spark splits the source rows into keys and neighbor lists, finds the requested user's row, and expands the other lists into `(person, friend)` pairs. It gathers the matching pairs for each direct friend. The Python driver then compares candidates with those accumulated pairs to count appearances. Candidate IDs are converted to integers, and Spark takes the first ten after sorting by count in descending order.
